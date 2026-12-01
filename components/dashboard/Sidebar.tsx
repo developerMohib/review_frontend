@@ -22,12 +22,11 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { logOut } from "@/lib/apiServices/authService";
-import { useUser } from "@/provider/UserContext";
-import { Skeleton } from "../ui/skeleton";
+import type { UserData, UserRole } from "@/types";
 
 type NavItem = { href: string; label: string; icon: LucideIcon };
 
-const navByRole: Record<string, NavItem[]> = {
+const navByRole: Record<UserRole, NavItem[]> = {
   admin: [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/users", label: "Manage Users", icon: Users },
@@ -44,14 +43,13 @@ const navByRole: Record<string, NavItem[]> = {
   ],
 };
 
-export default function Sidebar() {
-  const { user: currentUser, loading } = useUser();
+export default function Sidebar({ currentUser }: { currentUser: UserData }) {
   const pathname = usePathname() ?? "";
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
-  const role = String(currentUser?.role ?? "student");
-  const navigation = navByRole[role] ?? navByRole.student;
+  const role = currentUser.role;
+  const navigation = navByRole[role];
 
   const isActive = (href: string) =>
     href === "/dashboard"
@@ -69,11 +67,6 @@ export default function Sidebar() {
       }
     });
   };
-
-  // All hooks are above this line, so this early return is safe
-  if (loading) {
-    return <Skeleton className="sticky top-0 h-screen w-72 shrink-0 rounded-none" />;
-  }
 
   return (
     <aside className="sticky top-0 flex h-screen w-72 shrink-0 flex-col border-r bg-background">
@@ -128,9 +121,9 @@ export default function Sidebar() {
           <Avatar className="size-9">
             <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
               <Image
-                alt={currentUser?.name ?? "avatar"}
+                alt={currentUser.name}
                 src={
-                  currentUser?.avatar ??
+                  currentUser.avatar ??
                   "https://miro.medium.com/v2/resize:fit:566/1*n-FPAObgPCDmxNKeGqyWvw.jpeg"
                 }
                 width={40}
@@ -140,7 +133,7 @@ export default function Sidebar() {
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">{currentUser?.name ?? "Guest"}</p>
+            <p className="truncate text-sm font-medium">{currentUser.name}</p>
             <Badge variant="secondary" className="mt-0.5 capitalize">
               {role}
             </Badge>
