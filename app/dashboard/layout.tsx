@@ -47,7 +47,7 @@ const DashboardLayout = async ({
         className="fixed inset-y-0 left-0 z-40 hidden w-64 rounded-none border-r bg-card shadow-none md:flex"
       >
         <ScrollArea className="h-full w-full">
-          <Sidebar />
+          <Sidebar currentUser={currentUser} />
         </ScrollArea>
       </Card>
 
