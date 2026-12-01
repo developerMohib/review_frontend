@@ -37,6 +37,6 @@ A full-stack web application for students to submit their projects and for mento
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/your-username/project-submission-dashboard.git
+git clone https://github.com/developerMohib/review_frontend.git
 cd project-submission-dashboard
 ```
