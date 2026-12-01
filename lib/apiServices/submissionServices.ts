@@ -26,19 +26,28 @@ export type SubmissionDetails = Submission & {
   }>;
 };
 
+async function getAuthCookie(callbackUrl: string) {
+  const token = (await cookies()).get("token")?.value;
+  if (!token) {
+    redirect(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+  }
+  return `token=${token}`;
+}
+
 export async function getSubmissionByIdServer(submissionId: string) {
-  const cookieStore = await cookies();
+  const callbackUrl = `/dashboard/details/${submissionId}`;
+  const authCookie = await getAuthCookie(callbackUrl);
 
   const res = await fetch(
     `${process.env.NEXT_PUBLIC_API_URL}/submissions/${submissionId}`,
     {
       cache: "no-store",
-      headers: { Cookie: cookieStore.toString() },
+      headers: { Cookie: authCookie },
     }
   );
 
   if (res.status === 401) {
-    redirect(`/login?callbackUrl=${encodeURIComponent(`/dashboard/details/${submissionId}`)}`);
+    redirect(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
   }
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Failed to load submission (${res.status})`);
@@ -49,15 +58,20 @@ export async function getSubmissionByIdServer(submissionId: string) {
 
 
 export const createSubmissionRequest = async (input: SubmissionInput) => {
-  // const res = await apiServer.post<SubmissionResponse>("/submissions", input);
+  const authCookie = await getAuthCookie("/dashboard/submit");
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/submissions`, {
-  method: "POST",
-  credentials: "include", // cookie auto jabe
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(input),
-});
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: authCookie,
+    },
+    body: JSON.stringify(input),
+  });
 
   const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.message || "Failed to submit project");
+  }
 
   return {
     message: data.message,
@@ -77,18 +91,19 @@ export async function getMySubmissionsServer({
   const qs = new URLSearchParams({ page: String(page), limit: String(limit) });
   if (status && status !== "all") qs.set("status", status);
 
-  const cookieStore = await cookies();
+  const callbackUrl = "/dashboard/submission";
+  const authCookie = await getAuthCookie(callbackUrl);
 
   const res = await fetch(
     `${process.env.NEXT_PUBLIC_API_URL}/submissions/my?${qs}`,
     {
       cache: "no-store",
-      headers: { Cookie: cookieStore.toString() },
+      headers: { Cookie: authCookie },
     }
   );
 
   if (res.status === 401) {
-    redirect(`/login?callbackUrl=${encodeURIComponent("/dashboard/my-submissions")}`);
+    redirect(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
   }
   if (!res.ok) throw new Error(`Failed to load submissions (${res.status})`);
 
@@ -110,20 +125,21 @@ export async function getAllSubmissionsServer(params: {
   });
   if (params.status !== "all") qs.set("status", params.status);
 
-  const cookieStore = await cookies();
+  const callbackUrl = "/dashboard/assignment-manage";
+  const authCookie = await getAuthCookie(callbackUrl);
 
   const res = await fetch(
     `${process.env.NEXT_PUBLIC_API_URL}/submissions/all?${qs}`,
     {
       cache: "no-store",
       headers: {
-        Cookie: cookieStore.toString(), // browser cookie backend e pathano
+        Cookie: authCookie,
       },
     }
   );
 
   if (res.status === 401) {
-    redirect(`/login?callbackUrl=${encodeURIComponent("/dashboard/assignment-manage")}`);
+    redirect(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
   }
   if (!res.ok) throw new Error(`Failed to load submissions (${res.status})`);
 
@@ -153,14 +169,15 @@ export const updateSubmissionStatusRequest = async (
   status: "approved" | "rejected",
   comment: string
 ) => {
+  const authCookie = await getAuthCookie("/dashboard/assignment-manage");
   const res = await fetch(
     `${process.env.NEXT_PUBLIC_API_URL}/submissions/update/${submissionId}`,
     {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
+        Cookie: authCookie,
       },
-      credentials: "include",
       body: JSON.stringify({
         status,
         comment,

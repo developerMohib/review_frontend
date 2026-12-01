@@ -1,35 +1,17 @@
 import { NextResponse } from "next/server";
-import { NextRequest } from "next/server";
-import { getCurrentUser } from "./lib/apiServices/authService";
-const authRoutes = ["/login", "/register"];
-type Role = keyof typeof roleBasedRoutes;
-const roleBasedRoutes = {
-  mentor: [/^\/dashboard/],
-  admin: [/^\/dashboard/],
-  student: [/^\/dashboard/],
-};
-export default async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const userInfo = await getCurrentUser();
-  if (!userInfo) {
-    if (authRoutes.includes(pathname)) {
-      return NextResponse.next();
-    } else {
-      return NextResponse.redirect(
-        new URL(
-          `${request.nextUrl.origin}/login?callbackUrl=${encodeURIComponent(pathname)}`,
-          request.url,
-        ),
-      );
-    }
+import type { NextRequest } from "next/server";
+
+export default function proxy(request: NextRequest) {
+  if (request.cookies.has("token")) {
+    return NextResponse.next();
   }
-  if (userInfo?.role && roleBasedRoutes[userInfo?.role as Role]) {
-    const routes = roleBasedRoutes[userInfo?.role as Role];
-    if (routes.some((route) => pathname.match(route))) {
-      return NextResponse.next();
-    }
-  }
-  return NextResponse.redirect(new URL("/", request.url));
+
+  const loginUrl = new URL("/login", request.url);
+  loginUrl.searchParams.set(
+    "callbackUrl",
+    `${request.nextUrl.pathname}${request.nextUrl.search}`,
+  );
+  return NextResponse.redirect(loginUrl);
 }
 
 export const config = {
