@@ -84,7 +84,7 @@ const MentorOverview = async () => {
     // Dynamic statistics
     const statsCards = [
         {
-            title: "Total Reviews",
+            title: "Total Projects Reviewed",
             value: totalReviews,
             description: "Projects reviewed by you",
             icon: ClipboardCheck,
