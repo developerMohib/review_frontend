@@ -43,7 +43,15 @@ const navByRole: Record<UserRole, NavItem[]> = {
   ],
 };
 
-export default function Sidebar({ currentUser }: { currentUser: UserData }) {
+export default function Sidebar({
+  currentUser,
+  onNavigate,
+  className,
+}: {
+  currentUser: UserData;
+  onNavigate?: () => void;
+  className?: string;
+}) {
   const pathname = usePathname() ?? "";
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -69,7 +77,7 @@ export default function Sidebar({ currentUser }: { currentUser: UserData }) {
   };
 
   return (
-    <aside className="sticky top-0 flex h-screen w-72 shrink-0 flex-col border-r bg-background">
+    <aside className={cn("sticky top-0 flex h-screen w-72 shrink-0 flex-col border-r bg-background", className)}>
       {/* Brand */}
       <div className="flex h-20 items-center px-6">
         <Link href="/dashboard" className="flex items-center" aria-label="Dashboard home">
@@ -99,6 +107,7 @@ export default function Sidebar({ currentUser }: { currentUser: UserData }) {
               <Link
                 key={href}
                 href={href}
+                onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex h-10 w-full items-center gap-3 rounded-md px-3 text-sm transition-colors",
