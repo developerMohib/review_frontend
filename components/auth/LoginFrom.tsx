@@ -229,6 +229,16 @@ export default function LoginForm() {
 
       <CardFooter className="flex-col gap-4 border-t border-border pt-6">
         <p className="text-center text-sm text-muted-foreground">
+          Looking for coaching?{" "}
+          <Link
+            href="/services"
+            className="font-semibold text-orange-700 underline underline-offset-4 transition-colors hover:text-orange-600"
+          >
+            Browse mentor services
+          </Link>
+        </p>
+
+        <p className="text-center text-sm text-muted-foreground">
           New to CodeRabbit?{" "}
           <Link
             href="/signup"

@@ -12,6 +12,7 @@ import {
   LogOut,
   Users,
   FolderKanban,
+  BriefcaseBusiness,
   Loader2,
   type LucideIcon,
 } from "lucide-react";
@@ -35,9 +36,12 @@ const navByRole: Record<UserRole, NavItem[]> = {
   mentor: [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/assignment-manage", label: "Review Assignment", icon: ClipboardList },
+    { href: "/dashboard/services", label: "Manage Services", icon: BriefcaseBusiness },
+    { href: "/services", label: "Browse Services", icon: BriefcaseBusiness },
   ],
   student: [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+    { href: "/services", label: "Browse Services", icon: BriefcaseBusiness },
     { href: "/dashboard/submit", label: "Submit a Project", icon: Send },
     { href: "/dashboard/submission", label: "My Submissions", icon: FilePlus2 },
   ],
